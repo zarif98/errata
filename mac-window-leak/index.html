@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>macOS leaks invisible windows when Appearance is set to Auto | Errata</title>
-<meta name="description" content="With Appearance on Auto, my Mac leaked three hidden windows every time the display woke. On Dark, 83 wakes added none.">
-<meta property="og:title" content="macOS leaks invisible windows when Appearance is set to Auto">
-<meta property="og:description" content="With Appearance on Auto, my Mac leaked three hidden windows every time the display woke. On Dark, 83 wakes added none.">
+<title>The 5,946 invisible windows on my Mac | Errata</title>
+<meta name="description" content="My Mac was holding 5,946 windows I couldn't see.">
+<meta property="og:title" content="The 5,946 invisible windows on my Mac">
+<meta property="og:description" content="My Mac was holding 5,946 windows I couldn't see.">
 <meta property="og:type" content="article">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,35 +16,21 @@
 <body>
 <header class="top"><a class="name" href="../">Errata</a><a href="https://github.com/zarif98">Zarif on GitHub</a></header>
 <main><article>
-<h1>macOS leaks invisible windows when Appearance is set to Auto</h1>
-<dl class="facts">
-<dt>Affects</dt><dd>macOS 27.0 and 27.3.1 on my M4 MacBook Pro. Others report it on 26.6.2 and 27.3</dd>
-<dt>Status</dt><dd><span class="open">Open.</span> Not confirmed by Apple</dd>
-<dt>Apple reports</dt><dd>FB26102799 (mine), FB25983923 (oscrx)</dd>
-<dt>Workaround</dt><dd>Set Appearance to Dark or Light, then restart once</dd>
-<dt>Published</dt><dd>December 27, 2026</dd>
-</dl>
+<h1>The 5,946 invisible windows on my Mac</h1>
+<h2>December 23, 2026</h2>
+<p>Every time I started using my MacBook Pro, I'd get a beach ball for about five seconds. None of my other Macs do that, so I sat down with Claude to work out why.</p>
+<p>The Mac had been on for 92 days. WindowServer, the part of macOS that draws the screen, looked bloated, so we counted its windows. It was holding 5,946 that I couldn't see, all with names like <code>Packages Display 1 Shield</code>.</p>
+<p>I restarted and the Mac felt better right away. But the windows started coming back: three more every time the display woke up.</p>
+<p>The only other write-up we could find was <a href="https://github.com/clintcan/macrdp/pull/426">a fix by jourdant for an app called macrdp</a>. They had the same windows piling up on a Mac Studio, enough to make listing windows for screen capture take over eight seconds. I reported it to Apple as FB26102799.</p>
+<p>Then we found <a href="https://forums.macrumors.com/threads/macos-tahoe-windowserver-memory-pressure-over-long-uptimes-anyone-else-seeing-this.2476977/page-9">a post on MacRumors</a> where oscrx had worked out the missing piece: it only happens when Appearance is set to Auto. Mine was. I was at 87 leaked windows after 29 wakes, so I switched to Dark, let the display sleep and wake twice, and counted again. Still 87.</p>
 
-<p>My MacBook Pro had been on for 92 days, and WindowServer, the part of macOS that draws everything on screen, was holding 5,946 windows I couldn't see.</p>
-<p>They build up each time the display wakes, but only when <strong>System Settings &gt; Appearance</strong> is set to <strong>Auto</strong>.</p>
+<h2>December 27</h2>
+<p>I've left it on Dark since then. The power log says the display has woken up 83 times, and the count is still 87.</p>
+<p>So that's my fix for now: Dark instead of Auto, and a restart to clear out the old ones. oscrx says Light works too, but I haven't tried it.</p>
+<p>I still don't know if this caused the beach ball. It could have been something else that the restart cleared up.</p>
 
-<h2>What I measured</h2>
-<p>All of this is on macOS 27.3.1, without restarting between the two settings.</p>
-<table>
-<thead><tr><th scope="col">Appearance</th><th scope="col">Display wakes</th><th scope="col" class="num">Leaked</th></tr></thead>
-<tbody>
-<tr class="hot"><th scope="row">Auto</th><td>29</td><td class="num">87</td></tr>
-<tr><th scope="row">Dark</th><td>83</td><td class="num">0</td></tr>
-</tbody>
-</table>
-<p>On Auto, every wake leaves three more windows. I first tested Dark with two wakes in a row, then left it on for four days. The Mac's power log shows 83 display wakes in that time, and the count is still 87.</p>
-<p>I haven't tested Light myself, but oscrx reports that it doesn't leak either.</p>
-
-<h2>What's being left behind</h2>
-<p>The windows belong to WindowServer and are named <code>Packages Display 1 Shield</code>, <code>Packages Display 2 Shield</code> and <code>Packages Display 3 Shield</code>. On my Mac, the first is the size of the whole screen and the other two are 1×1. They all sit at window layer 2147483646, and they stay until you restart or log out.</p>
-
-<h2>Check your Mac</h2>
-<p>Paste this into Terminal. It only counts windows and doesn't change anything. It needs Apple's Command Line Tools, which macOS may offer to install.</p>
+<h2>If you want to look at yours</h2>
+<p>This counts the leaked windows. Paste it into Terminal, let the display sleep and wake, then run it again. If the number goes up, you have it too. It needs Apple's Command Line Tools, which macOS may offer to install.</p>
 <pre><code>swift - &lt;&lt;'EOF'
 import CoreGraphics
 let all = CGWindowListCopyWindowInfo([.optionAll], kCGNullWindowID) as? [[String: Any]] ?? []
@@ -54,20 +40,6 @@ let leaked = all.filter {
 }
 print("Leaked windows:", leaked.count)
 EOF</code></pre>
-<p>Let the display sleep, wake it, and run it again. If the number goes up each time, you have the bug.</p>
-
-<h2>The workaround</h2>
-<ol>
-<li>Go to <strong>System Settings &gt; Appearance</strong> and choose <strong>Dark</strong> or <strong>Light</strong> instead of Auto.</li>
-<li>Restart once to clear the windows that have already leaked.</li>
-</ol>
-
-<h2>What I don't know</h2>
-<p>I can't prove this is what makes a Mac feel slow. I found it while looking into a five-second beach ball, and that may have had a different cause. In <a href="https://github.com/clintcan/macrdp/pull/426">a fix for macrdp</a>, though, another developer found that leaked windows like these made listing windows for screen capture take over eight seconds.</p>
-<p>If you see it too, please file a report in Feedback Assistant and mention FB26102799 and FB25983923.</p>
-
-<h2>Credit</h2>
-<p>oscrx found the connection to Auto and <a href="https://forums.macrumors.com/threads/macos-tahoe-windowserver-memory-pressure-over-long-uptimes-anyone-else-seeing-this.2476977/page-9">shared it on MacRumors</a>. The macrdp fix, by jourdant, was the first write-up I found that matched what I was seeing. I used Claude to help investigate this and draft the post.</p>
 </article></main>
 </body>
 </html>
