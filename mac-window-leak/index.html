@@ -18,19 +18,19 @@
 <main><article>
 <h1>The 5,946 invisible windows on my Mac</h1>
 <h2>December 23, 2026</h2>
-<p>Every time I started using my MacBook Pro, I'd get a beach ball for about five seconds. None of my other Macs do that, so I sat down with Claude to work out why.</p>
-<p>The Mac had been on for 92 days. WindowServer, the part of macOS that draws the screen, looked bloated, so we counted its windows. It was holding 5,946 that I couldn't see, all with names like <code>Packages Display 1 Shield</code>.</p>
-<p>I restarted and the Mac felt better right away. But the windows started coming back: three more every time the display woke up.</p>
-<p>The only other write-up we could find was <a href="https://github.com/clintcan/macrdp/pull/426">a fix by jourdant for an app called macrdp</a>. They had the same windows piling up on a Mac Studio, enough to make listing windows for screen capture take over eight seconds. I reported it to Apple as FB26102799.</p>
-<p>Then we found <a href="https://forums.macrumors.com/threads/macos-tahoe-windowserver-memory-pressure-over-long-uptimes-anyone-else-seeing-this.2476977/page-9">a post on MacRumors</a> where oscrx had worked out the missing piece: it only happens when Appearance is set to Auto. Mine was. I was at 87 leaked windows after 29 wakes, so I switched to Dark, let the display sleep and wake twice, and counted again. Still 87.</p>
+<p>Every time I started using my MacBook Pro, I'd get a beach ball for about five seconds. None of my other Macs do that, so I poked around with Claude to figure out why.</p>
+<p>For starters, the thing had been up for 92 days. WindowServer looked bloated, so we checked how many windows it was hanging onto. It had 5,946 invisible ones, all named things like <code>Packages Display 1 Shield</code>.</p>
+<p>Rebooting cleared the sluggishness right away, though the windows started piling back up almost immediately: three more every time the display woke up.</p>
+<p>There wasn't much out there on this—just <a href="https://github.com/clintcan/macrdp/pull/426">a PR by jourdant for macrdp</a>, where the same windows had accumulated on a Mac Studio until listing windows for screen capture took over eight seconds. I filed it with Apple as FB26102799.</p>
+<p>Later, we turned up <a href="https://forums.macrumors.com/threads/macos-tahoe-windowserver-memory-pressure-over-long-uptimes-anyone-else-seeing-this.2476977/page-9">a MacRumors post from oscrx</a>, who had traced it to an unexpected setting: it only happens when Appearance is set to Auto. Mine was. By then I was sitting at 87 leaked windows after 29 wakes. I switched to Dark, slept and woke the display twice, and ran the count again. Still 87.</p>
 
 <h2>December 27</h2>
-<p>I've left it on Dark since then. The power log says the display has woken up 83 times, and the count is still 87.</p>
-<p>So that's my fix for now: Dark instead of Auto, and a restart to clear out the old ones. oscrx says Light works too, but I haven't tried it.</p>
-<p>I still don't know if this caused the beach ball. It could have been something else that the restart cleared up.</p>
+<p>Left it on Dark for the last four days. The power log says the display has woken up 83 times since then, and the count hasn't budged from 87.</p>
+<p>So that's the workaround for now: turn off Auto and restart to clear out whatever's already leaked. (oscrx says Light works too, though I haven't tried it.)</p>
+<p>Still not sure this actually caused the beach ball—a reboot fixes plenty of other things too.</p>
 
-<h2>If you want to look at yours</h2>
-<p>This counts the leaked windows. Paste it into Terminal, let the display sleep and wake, then run it again. If the number goes up, you have it too. It needs Apple's Command Line Tools, which macOS may offer to install.</p>
+<h2>Check your own Mac</h2>
+<p>Paste this into Terminal, let your display sleep and wake, then run it again. If the number goes up, you have the same leak. (You'll need Apple's Command Line Tools; macOS will prompt you to install them if they're missing.)</p>
 <pre><code>swift - &lt;&lt;'EOF'
 import CoreGraphics
 let all = CGWindowListCopyWindowInfo([.optionAll], kCGNullWindowID) as? [[String: Any]] ?? []

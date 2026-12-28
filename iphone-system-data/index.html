@@ -18,9 +18,9 @@
 <main><article>
 <h1>What's inside my iPhone's 23 GB of System Data</h1>
 <h2>December 24, 2026</h2>
-<p>My iPhone is always full. It's a 128 GB iPhone 15 Pro, and it felt like half of it was going to iOS and System Data. Settings doesn't tell you what System Data is, and mine hasn't shrunk in months.</p>
-<p>Then I read <a href="https://sebastian.io/blog/tracking-ios-storage-system-data">Sebastian Kimberk's post</a> about using one of Apple's own diagnostic profiles to list every file on an iPhone. I installed it, took a snapshot, plugged the phone into my Mac and went through it with Claude.</p>
-<p>It wasn't half, it was 36%: 22.3 GB of iOS and 23.2 GB of System Data. This is roughly what the System Data was:</p>
+<p>My iPhone is always full. It's a 128 GB 15 Pro, and it felt like half of that was going straight to iOS and System Data. Settings won't tell you what System Data actually is, and mine hasn't shrunk in months.</p>
+<p>Turns out Apple has a diagnostic profile that lists every file on the phone. I found out about it from <a href="https://sebastian.io/blog/tracking-ios-storage-system-data">Sebastian Kimberk's write-up</a>, so I installed it, took a snapshot, plugged the phone into my Mac and dug through it with Claude.</p>
+<p>It wasn't quite half. It was 36%: 22.3 GB of iOS and 23.2 GB of System Data, which breaks down roughly like this:</p>
 <table>
 <caption>System Data on my iPhone, 23.2 GB in total</caption>
 <thead><tr><th scope="col">What it is</th><td class="plot"></td><th scope="col" class="num">Size</th></tr></thead>
@@ -36,16 +36,16 @@
 <tr><th scope="row">Swap and everything else</th><td class="plot"><span class="bar" style="--v:2.4"></span></td><td class="num">2.4 GB</td></tr>
 </tbody>
 </table>
-<p>The one that got me is <code>CKOrderExtractionAssetDomain.db</code>. It's a single 1.9 GB file that belongs to something called <code>com.apple.frauddefensed</code>. It showed up on June 9 and was still changing on December 18. I have no idea what it's for.</p>
-<p>Some of the rest was just old. About 0.8 GB of the location cache hadn't been touched in over 90 days, even though I only had about 4 GB free.</p>
-<p>Then I checked my iPad Pro. Its System Data is 1.7 GB.</p>
-<p>I reported it to Apple as FB26114311 and <a href="https://www.reddit.com/r/ios/comments/1yst2sl/psa_apple_has_a_free_diagnostic_profile_that/">posted about it on r/ios</a>, where people have been sharing their own numbers.</p>
+<p>The weird one is <code>CKOrderExtractionAssetDomain.db</code>, a single 1.9 GB file belonging to something called <code>com.apple.frauddefensed</code>. It was created on June 9 and was still being modified on December 18. No idea what it's for.</p>
+<p>Some of the rest was just stale. About 0.8 GB of the location cache hadn't been touched in over 90 days, and this is on a phone with about 4 GB free.</p>
+<p>For comparison, my iPad Pro has 1.7 GB of System Data. Total.</p>
+<p>I filed it with Apple as FB26114311 and <a href="https://www.reddit.com/r/ios/comments/1yst2sl/psa_apple_has_a_free_diagnostic_profile_that/">posted it on r/ios</a>, where people have been sharing their own numbers.</p>
 
 <h2>December 27</h2>
-<p>I haven't heard back from Apple yet. I also haven't found a way to delete that file without erasing the phone, so that's probably next: back it up, erase it, restore it and take another snapshot. I'll write down what happens.</p>
+<p>Nothing back from Apple yet. I still haven't found a way to get rid of that file short of erasing the phone, so that's probably next: back up, erase, restore, take another snapshot and see what comes back.</p>
 
-<h2>If you want to look at yours</h2>
-<p>The profile is called Disk Space Diagnostics (FSMetadata), and it's on <a href="https://developer.apple.com/feedback-assistant/profiles-and-logs/?name=FSMetadata">Apple's Profiles and Logs page</a>. A free Apple Account works. Sebastian's post covers the rest. It doesn't delete anything, but the snapshot lists your apps and file names, so don't post it anywhere.</p>
+<h2>Check your own iPhone</h2>
+<p>The profile is called Disk Space Diagnostics (FSMetadata), and it's on <a href="https://developer.apple.com/feedback-assistant/profiles-and-logs/?name=FSMetadata">Apple's Profiles and Logs page</a>. A free Apple Account is enough, and Sebastian's post covers the rest. (It won't delete anything, but the snapshot lists your apps and file names, so don't post it publicly.)</p>
 </article></main>
 </body>
 </html>
