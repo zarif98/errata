@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What's inside my iPhone's 23 GB of System Data | Errata</title>
+<meta name="description" content="I used Apple's free diagnostic profile to see what System Data is made of. One database file alone was 1.9 GB.">
+<meta property="og:title" content="What's inside my iPhone's 23 GB of System Data">
+<meta property="og:description" content="I used Apple's free diagnostic profile to see what System Data is made of. One database file alone was 1.9 GB.">
+<meta property="og:type" content="article">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@700&family=IBM+Plex+Sans:wght@400;600&display=swap">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="top"><a class="name" href="../">Errata</a><a href="https://github.com/zarif98">Zarif on GitHub</a></header>
+<main><article>
+<h1>What's inside my iPhone's 23 GB of System Data</h1>
+<dl class="facts">
+<dt>Affects</dt><dd>iPhone 15 Pro, 128 GB, iOS 27.2.1</dd>
+<dt>Status</dt><dd><span class="open">Open.</span> Not confirmed by Apple</dd>
+<dt>Apple report</dt><dd>FB26114311</dd>
+<dt>Workaround</dt><dd>None found yet</dd>
+<dt>Published</dt><dd>December 27, 2026</dd>
+</dl>
+
+<p>My 128 GB iPhone 15 Pro is always nearly full, and it felt like Apple was using half of it. The real number is 36%: 23.2 GB of System Data and 22.3 GB of iOS. That left me with about 4 GB free.</p>
+<p>Settings doesn't say what System Data is, and it hasn't shrunk in months. My iPad Pro shows 1.7 GB. So I went looking for what was in there.</p>
+
+<h2>What I found</h2>
+<p>This is from a snapshot I took on December 24, 2026, on iOS 27.2.1. Apple's file gives the 23.2 GB total. The groups are mine, so treat them as approximate.</p>
+<table>
+<caption>System Data on my iPhone, 23.2 GB in total</caption>
+<thead><tr><th scope="col">What it is</th><td class="plot"></td><th scope="col" class="num">Size</th></tr></thead>
+<tbody>
+<tr><th scope="row">Siri, speech, translation and similar downloads</th><td class="plot"><span class="bar" style="--v:5.9"></span></td><td class="num">5.9 GB</td></tr>
+<tr><th scope="row">Logs</th><td class="plot"><span class="bar" style="--v:3.3"></span></td><td class="num">3.3 GB</td></tr>
+<tr><th scope="row">System caches</th><td class="plot"><span class="bar" style="--v:3.2"></span></td><td class="num">3.2 GB</td></tr>
+<tr><th scope="row">Activity and suggestions data</th><td class="plot"><span class="bar" style="--v:2.8"></span></td><td class="num">2.8 GB</td></tr>
+<tr class="hot"><th scope="row"><code>CKOrderExtractionAssetDomain.db</code></th><td class="plot"><span class="bar" style="--v:1.9"></span></td><td class="num">1.9 GB</td></tr>
+<tr><th scope="row">Search index</th><td class="plot"><span class="bar" style="--v:1.4"></span></td><td class="num">1.4 GB</td></tr>
+<tr><th scope="row">Location cache</th><td class="plot"><span class="bar" style="--v:1.2"></span></td><td class="num">1.2 GB</td></tr>
+<tr><th scope="row">File change history</th><td class="plot"><span class="bar" style="--v:1.1"></span></td><td class="num">1.1 GB</td></tr>
+<tr><th scope="row">Swap and everything else</th><td class="plot"><span class="bar" style="--v:2.4"></span></td><td class="num">2.4 GB</td></tr>
+</tbody>
+</table>
+
+<h2>The 1.9 GB file</h2>
+<p>One database takes up 1.9 GB by itself. It's called <code>CKOrderExtractionAssetDomain.db</code>, and it belongs to something called <code>com.apple.frauddefensed</code>. It was created on June 9, 2026 and was still being changed on December 18.</p>
+<p>I don't know what it's for, or whether that size is normal. I can't find a way to delete it without erasing the phone.</p>
+
+<h2>Caches that don't clear</h2>
+<p>I expected iOS to clear caches when space runs low. On my phone, about 0.8 GB of the 1.2 GB location cache hadn't been modified in over 90 days. Another 0.8 GB of the system caches was just as old.</p>
+<p>The logs surprised me the other way. They're big, but nearly all of them were from the past month, so iOS is clearing old logs and then filling the space again.</p>
+
+<h2>What about iOS itself?</h2>
+<p>This part mostly made sense. About 16 GB is the system, and another 6.3 GB is Apple Intelligence. I didn't find old updates or a second copy of iOS wasting space.</p>
+
+<h2>How to check your own iPhone</h2>
+<ol>
+<li>On your iPhone, open Apple's <a href="https://developer.apple.com/feedback-assistant/profiles-and-logs/?name=FSMetadata">Profiles and Logs page</a> and sign in. A free Apple Account works.</li>
+<li>Download the <strong>Disk Space Diagnostics (FSMetadata)</strong> profile for iOS and install it in Settings.</li>
+<li>Unplug the phone and turn on Airplane Mode.</li>
+<li>Go to <strong>Settings &gt; Privacy &amp; Security &gt; Analytics &amp; Improvements</strong>, tap <strong>Snapshot filesystem metadata</strong>, and wait a few minutes.</li>
+<li>Turn Airplane Mode off and connect the phone to a computer to copy the file. <a href="https://sebastian.io/blog/tracking-ios-storage-system-data">Sebastian Kimberk's guide</a> has the commands.</li>
+</ol>
+<p>This only shows what's there. It doesn't delete anything. The snapshot lists your apps and file names, so don't post it publicly.</p>
+
+<h2>What I still don't know</h2>
+<p>This is one phone and one snapshot. I can't say this is a bug, only that it looks wrong to me. I've reported it to Apple as FB26114311 and haven't had an answer yet.</p>
+<p>People are also sharing their numbers in <a href="https://www.reddit.com/r/ios/comments/1yst2sl/psa_apple_has_a_free_diagnostic_profile_that/">my post on r/ios</a>. If you run this, I'd love to know whether you have that database and how big it is.</p>
+<p>Next I plan to back up the phone, erase it and restore it, then take another snapshot. I'll update this post with what changes.</p>
+
+<h2>Credit</h2>
+<p>I learned about this method from <a href="https://sebastian.io/blog/tracking-ios-storage-system-data">Sebastian Kimberk's write-up</a>, which tracks down a different System Data problem. I used Claude to help analyse the snapshot and draft this post.</p>
+</article></main>
+</body>
+</html>
